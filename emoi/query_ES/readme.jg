@@ -1,0 +1,7 @@
+#!/bin/bash
+
+https://confluence.cscs.ch/display/DWDI/Data-Streams+in+Elastic
+https://www.elastic.co/guide/en/elasticsearch/reference/current/search-multi-search.html
+
+dcgm.py -> /Users/piccinal/jgphpc.git/hpc/_plot/eck/kibana/dcgm/dcgm.py
+dcgm_query.json -> /Users/piccinal/jgphpc.git/hpc/_plot/eck/kibana/dcgm/dcgm_query.json

@@ -1,0 +1,9 @@
+for mmm in `seq 438 496` ;do
+# for mmm in `seq 478 478` ;do
+#  for ggg in 0 1 2 3 ;do
+  for ggg in 0 1 2 3;do
+	sed -e "s-MMM-$mmm-" -e "s-GGG-$ggg-" metric.sql.in > metric.sql
+	psql sma -U postgres --csv -f ./metric.sql &> metric$mmm-gpu$ggg.csv
+	echo $mmm $ggg
+  done
+done

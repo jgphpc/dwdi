@@ -1,0 +1,57 @@
+#!/bin/bash
+
+# https://confluence.cscs.ch/display/DWDI/Kafka-Memcached
+
+# pip install:
+python3 -m venv myvenv
+source myvenv/bin/activate
+pip install -U pip
+pip install python3-memcached
+
+# or build:
+```
+wget https://github.com/libevent/libevent/releases/download/release-2.1.12-stable/libevent-2.1.12-stable.tar.gz
+wget http://memcached.org/latest
+
+tar xf libevent-2.1.12-stable.tar.gz
+tar xf latest
+
+cd libevent-2.1.12-stable ;./configure --prefix=/tmp/0/memc/JG/libevent/2.1.12 ;mm -j install ;cd -
+cd memcached-1.6.24 ;./configure --prefix=/tmp/0/memc/JG/memcached/1.6.24 --with-libevent=/tmp/0/memc/JG/libevent/2.1.12 ;mm -j install ;cd -
+/tmp/0/memc/JG/memcached/1.6.24/bin/memcached &
+```
+
+# gianna:
+cp -a ~/git/dwdi.git/emoi/kafka_memcached .
+cd kafka_memcached/
+pip install -r requirements.txt
+source ~/git/dwdi.git/emoi/kafka_memcached/JG/envjg
+
+#{{{ cat envjg
+```
+# Values to be mapped in memcached
+export FIELD_MAP='[{"key": "node_id", "value": "node_nid"},{"key": "node_nid", "value":"node_id"},{"key": "node_id", "value": "label"},{"key": "node_nid", "value":"label"}]'
+export RENAME_MAP='{"node_id":"node_xname", "label": "cluster", "node_nid": "nid"}'
+# KakfaConsumer constants
+export TOPIC=accounting-alps-inventory-status.v02
+export GROUP_ID=memcached-dev
+export BOOTSTRAP_SERVER=kafka.o11y.cscs.ch:9095
+export AUTO_OFFSET_RESET=earliest
+# Memcached client constants
+export MEMCACHED_HOST=127.0.0.1
+export MEMCACHED_PORT=11211
+export LOG_LEVEL=DEBUG
+```
+#}}}
+
+# /tmp/0/memc/JG/memcached/1.6.24/bin/memcached &
+cd /tmp/0/memc/kafka_memcached/app ;python ./main.py
+```
+2024-04-04 19:04:45,047 kafka_memcached.kafka_memcached_reader_writer:DEBUG kafka_memcached_reader_writer.py:66:write_message_to_memcached(): New key=node_xname-cluster:x1004c6s1b1n0, written to memcached with value=eiger
+
+2024-04-04 19:04:45,048 kafka_memcached.kafka_memcached_reader_writer:DEBUG kafka_memcached_reader_writer.py:66:write_message_to_memcached(): New key=nid-cluster:2222, written to memcached with value=eiger
+
+2024-04-04 19:04:45,048 kafka_memcached.kafka_memcached_reader_writer:DEBUG kafka_memcached_reader_writer.py:75:read_write(): {TopicPartition(topic='accounting-alps-inventory-status.v02', partition=0)}
+```
+
+

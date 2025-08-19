@@ -1,0 +1,50 @@
+#!/bin/bash
+
+kubectl -n sma exec -it sma-postgres-cluster-0 -c postgres -- bash
+kubectl cp -n sma sma-postgres-cluster-0:/home/postgres/jg/sma./eff.tar /tmp/eff.tar
+scp -i ~/.ssh/id_ed25519 -J piccinal@bastion.cscs.ch root@alps-mgmt.cscs.ch:/tmp/eff.tar .
+
+sacct -j 27625 -o jobid,JobName,state,start,end,elapsed,nodelist
+JobID           JobName      State               Start                 End    Elapsed        NodeList
+------------ ---------- ---------- ------------------- ------------------- ---------- ---------------
+27625        kafka.slm+  COMPLETED 2025/02/24-16:57:44 2025/02/24-17:25:38   00:27:54       nid005229
+27625.batch       batch  COMPLETED 2025/02/24-16:57:44 2025/02/24-17:25:38   00:27:54       nid005229
+27625.extern     extern  COMPLETED 2025/02/24-16:57:44 2025/02/24-17:25:38   00:27:54       nid005229
+27625.0        hostname  COMPLETED 2025/02/24-16:58:04 2025/02/24-16:58:04   00:00:00       nid005229
+27625.1            date  COMPLETED 2025/02/24-16:58:04 2025/02/24-16:58:04   00:00:00       nid005229
+27625.2      #    sleep  COMPLETED 2025/02/24-16:58:04 2025/02/24-16:58:29   00:00:25       nid005229
+27625.3      cuda_visi+  COMPLETED 2025/02/24-16:58:29 2025/02/24-17:00:37   00:02:08       nid005229
+27625.4      #    sleep  COMPLETED 2025/02/24-17:00:38 2025/02/24-17:01:03   00:00:25       nid005229
+27625.5      cuda_visi+  COMPLETED 2025/02/24-17:01:03 2025/02/24-17:03:11   00:02:08       nid005229
+27625.6      #    sleep  COMPLETED 2025/02/24-17:03:11 2025/02/24-17:03:36   00:00:25       nid005229
+27625.7      cuda_visi+  COMPLETED 2025/02/24-17:03:37 2025/02/24-17:05:45   00:02:08       nid005229
+27625.8      #    sleep  COMPLETED 2025/02/24-17:05:45 2025/02/24-17:06:10   00:00:25       nid005229
+27625.9      cuda_visi+  COMPLETED 2025/02/24-17:06:11 2025/02/24-17:08:18   00:02:07       nid005229
+27625.10     #    sleep  COMPLETED 2025/02/24-17:08:18 2025/02/24-17:08:44   00:00:26       nid005229
+27625.11     cuda_visi+  COMPLETED 2025/02/24-17:08:44 2025/02/24-17:10:51   00:02:07       nid005229
+27625.12     #    sleep  COMPLETED 2025/02/24-17:10:51 2025/02/24-17:11:16   00:00:25       nid005229
+27625.13     cuda_visi+  COMPLETED 2025/02/24-17:11:16 2025/02/24-17:13:24   00:02:08       nid005229
+27625.14     #    sleep  COMPLETED 2025/02/24-17:13:24 2025/02/24-17:13:50   00:00:26       nid005229
+27625.15     cuda_visi+  COMPLETED 2025/02/24-17:13:50 2025/02/24-17:15:57   00:02:07       nid005229
+27625.16     #    sleep  COMPLETED 2025/02/24-17:15:57 2025/02/24-17:16:22   00:00:25       nid005229
+27625.17     cuda_visi+  COMPLETED 2025/02/24-17:16:22 2025/02/24-17:18:31   00:02:09       nid005229
+27625.18     #    sleep  COMPLETED 2025/02/24-17:18:31 2025/02/24-17:18:56   00:00:25       nid005229
+27625.19     cuda_visi+  COMPLETED 2025/02/24-17:18:56 2025/02/24-17:21:04   00:02:08       nid005229
+27625.20     #    sleep  COMPLETED 2025/02/24-17:21:04 2025/02/24-17:21:30   00:00:26       nid005229
+27625.21     cuda_visi+  COMPLETED 2025/02/24-17:21:30 2025/02/24-17:23:37   00:02:07       nid005229
+27625.22     #    sleep  COMPLETED 2025/02/24-17:23:37 2025/02/24-17:25:38   00:02:01       nid005229
+
+for mm in 448 449 453 454 457 459 478 487 488 489 493 496 ;do grep "$mm |"  measurementtypeid.txt;done
+
+ 448 | cray_storage.dcgm.fb_free
+ 449 | cray_storage.dcgm.fb_used
+ 453 | cray_storage.dcgm.gpu_temp
+ 454 | cray_storage.dcgm.gpu_utilization
+ 457 | cray_storage.dcgm.mem_copy_utilization
+ 459 | cray_storage.dcgm.memory_temp
+# 478 | cray_storage.dcgm.power_usage
+ 487 | cray_storage.dcgm.sm_active
+ 488 | cray_storage.dcgm.sm_clock
+ 489 | cray_storage.dcgm.sm_occupancy
+ 493 | cray_storage.dcgm.total_energy_consumption
+ 496 | cray_storage.dcgm.xid_errors
