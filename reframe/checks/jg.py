@@ -65,3 +65,53 @@ class FreeDevShm(rfm.RunOnlyRegressionTest):
     def dev_shm_used(self):
         regex = r'^tmpfs\s+\S+\s+\S+\s+\S+\s+(?P<pct>\d+)% /dev/shm'
         return sn.extractsingle(regex, self.stdout, 'pct', int)
+
+
+@rfm.simple_test
+class RFM_ScratchUsage(rfm.RunOnlyRegressionTest):
+    """
+    Grafana / Dashboards / DWDI / ...
+
+    Filesystem  kbytes   quota   limit   grace   files   quota   limit   grace
+/capstor/scratch/cscs/reframe
+                4733099960       0       0       - 1148229       0       0       -
+    """
+    valid_systems = ['*']
+    valid_prog_environs = ['builtin']
+    host = parameter(["daint-ln001"])
+    filesystem = parameter(["/capstor/scratch/cscs/reframe",
+                            "/iopsstor/scratch/cscs/reframe"])
+    information = parameter(["uid", "gid"])
+    descr = 'Check scratch reframe space usage'
+
+    @run_before('run')
+    def set_runtime_args(self):
+        self.executable = f'ssh -x {xname_ln[self.host]}'
+        # self.executable = f'ssh -x -J piccinal@ela.cscs.ch piccinal@daint.alps.cscs.ch'
+        info_d = {'uid': '-u reframe', 'gid': '-g djenkssl'}
+        self.executable_opts = [
+            f"lfs quota {info_d[self.information]} {self.filesystem} |tail -n3 |head -n1 &> rpt",
+        ]
+        self.postrun_cmds = [
+            "awk '{print \"kbytes:\", $1}' rpt",
+            # "awk '{print \"kbytes_quota:\", $2}' rpt",
+            "awk '{print \"files:\", $5}' rpt",
+            # "awk '{print \"files_quota:\", $6}' rpt",
+        ]
+
+    @sanity_function
+    def set_sanity(self):
+        return sn.all([
+            sn.assert_found(r'^kbytes: \d+', self.stdout),
+            sn.assert_found(r'^files: \d+', self.stdout),
+        ])
+
+    @performance_function('kbytes')
+    def space_used_kbytes(self):
+        regex = '^kbytes: (?P<kb>\S+)'
+        return sn.extractsingle(regex, self.stdout, 'kb', float)
+
+    @performance_function('')
+    def space_used_files(self):
+        regex = '^files: (?P<nf>\S+)'
+        return sn.extractsingle(regex, self.stdout, 'nf', float)

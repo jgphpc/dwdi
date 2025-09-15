@@ -1,5 +1,6 @@
 #!/bin/bash
 
+# Grafana -> Dashboards -> DWDI -> Alps Login nodes
 # 0 * * * * /bin/bash /sysbackup/dwdi/jg/dwdi.git/reframe/checks/jg.sh 1>/dev/null 2>/dev/null
 
 cd /sysbackup/dwdi/jg/dwdi.git/reframe/
